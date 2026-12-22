@@ -1,0 +1,29 @@
+LoadForge 1.6 for Mac
+======================
+
+This installs LoadForge on your Mac, like any other app.
+
+1. Double-click the zip to open it. Do not run the files from inside the zip.
+
+2. Right-click "Install LoadForge.command", choose "Open", then press "Open" again.
+   You only need to do this the first time (the installer is not signed, so the Mac asks once).
+   If your Mac only offers "Done" or "Move to Bin": open System Settings, then Privacy & Security,
+   scroll down, and click "Open Anyway" next to the LoadForge message. Then open the file again.
+
+3. Setup asks three things:
+   - Install in the Applications folder, or just for you
+   - Add a shortcut to the Desktop? (optional)
+   - Where to save your videos (it suggests Movies/LoadForge and creates it)
+   It then downloads the app (about 120 MB) and installs it. Keep the Terminal window open until it says it is installed.
+
+4. Open LoadForge from the Applications folder, Launchpad or the Desktop shortcut.
+   The first time you paste a link, LoadForge also fetches its video tools (about 200 MB, once).
+   After installing you can delete this zip and its folder.
+
+Updating: LoadForge tells you when a new version is out and installs it
+for you in one click. You can also run the installer from a newer zip again. Your settings and download list are kept.
+
+Removing: run "Uninstall LoadForge.command" (or drag LoadForge.app to the Trash).
+Your videos are never deleted.
+
+Only download videos you own or have permission to save.

@@ -1,0 +1,33 @@
+LoadForge 1.6 for Linux (64-bit PC or ARM64, with a desktop)
+=============================================================
+
+This installs LoadForge for your user account (no password needed).
+
+1. Extract this zip (right-click, "Extract Here"), or in a terminal:  unzip LoadForge-Setup-*-Linux.zip
+
+2. Run the installer:
+   - In your file manager: right-click "Install LoadForge.sh" and choose "Run as a Program" (or "Execute").
+     If it opens in a text editor instead, use the terminal way below.
+   - In a terminal, inside the extracted folder:   bash "Install LoadForge.sh"
+
+3. Setup asks three things:
+   - Where to install (it suggests ~/.local/share/LoadForge)
+   - Add a shortcut to the Desktop? (optional)
+   - Where to save your videos (it suggests ~/Videos/LoadForge and creates it)
+   It then downloads the app (about 125 MB) and installs it, with an entry in your applications menu.
+   After installing you can delete this zip and its folder.
+
+4. The first time you paste a link, LoadForge also fetches its video tools (about 200 MB, once).
+
+If it does not open, the installer or the app prints what is missing. On Ubuntu or Debian this usually helps:
+   sudo apt install libgtk-3-0 libnss3 libasound2
+(On newer Ubuntu the package may be called libasound2t64.)
+Setup needs curl or wget, and unzip or python3.
+
+Updating: LoadForge tells you when a new version is out and installs it
+for you in one click. You can also run the installer from a newer zip again. Your settings and download list are kept.
+
+Removing: run  ~/.local/share/LoadForge/uninstall.sh  (use the folder you installed into).
+Your videos are never deleted.
+
+Only download videos you own or have permission to save.

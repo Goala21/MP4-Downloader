@@ -1,0 +1,17 @@
+{
+  "name": "loadforge",
+  "productName": "LoadForge",
+  "version": "1.6.0",
+  "description": "Paste a video link, preview it, pick a format, trim and download.",
+  "main": "boot.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "45.7.0"
+  },
+  "author": "Just Goala",
+  "updates": {
+    "repo": ""
+  }
+}

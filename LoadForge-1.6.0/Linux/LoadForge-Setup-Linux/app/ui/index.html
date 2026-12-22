@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' https: http: data:; media-src https: http: file: blob:">
+<title>LoadForge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="idle">
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" class="mark-bg"/><path d="M16 7v12m0 0-5-5m5 5 5-5M9 24h14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="wordmark">Load<b>Forge</b></span>
+    </div>
+    <div class="tools">
+      <button type="button" id="btnDownloads" class="tool" title="Downloads">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>
+        <span>Downloads</span><b id="dlBadge" class="badge" hidden>0</b>
+        <i id="dlMini" class="mini" hidden><i id="dlMiniFill"></i></i>
+      </button>
+      <button type="button" id="btnSettings" class="tool icon" title="Settings" aria-label="Settings">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 class="hero-title">Save any video in seconds</h1>
+    <p class="hero-sub">Paste a link and we'll find it, show you a preview, and let you choose exactly what to keep.</p>
+
+    <form id="linkForm" class="linkbar" novalidate>
+      <svg class="ico lead" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+      <input id="url" type="text" inputmode="url" placeholder="Paste a video link here" spellcheck="false" autocomplete="off" aria-label="Video link">
+      <button type="button" id="paste" class="btn secondary">Paste</button>
+      <button type="submit" id="load" class="btn primary">Find video</button>
+    </form>
+
+    <div id="loading" class="status" role="status" hidden>
+      <div class="spinner"></div>
+      <span id="loadingText">Finding your video…</span>
+      <button type="button" id="stopProbe" class="link">Cancel</button>
+    </div>
+  </section>
+
+  <div id="reveal" hidden>
+    <div class="grid">
+
+      <div class="col">
+        <section class="card rise" id="previewBox">
+          <div class="card-head"><h2>Preview</h2><span class="hint">Make sure this is the right video</span></div>
+          <div class="screen">
+            <video id="video" controls preload="metadata"></video>
+            <img id="thumb" alt="Video thumbnail" hidden>
+          </div>
+          <div id="previewNote" class="note" hidden><span id="previewText"></span><button type="button" id="makePreview" class="link" hidden>Load playable preview</button></div>
+          <h3 id="title" class="video-title"></h3>
+          <div id="meta" class="meta"></div>
+        </section>
+
+        <section class="card rise" id="playlistBox" hidden>
+          <div class="card-head"><h2>Playlist</h2><span id="plCount" class="hint"></span></div>
+          <div class="pl-top">
+            <img id="plThumb" alt="" hidden>
+            <div><h3 id="plTitle" class="video-title"></h3><div id="plMeta" class="meta"></div></div>
+          </div>
+          <div class="plbar"><button type="button" id="plAll" class="link">Select all</button><button type="button" id="plNone" class="link">Select none</button><span id="plNote" class="hint"></span></div>
+          <ul id="plList"></ul>
+        </section>
+
+        <section class="card rise" id="clipBox">
+          <div class="card-head"><h2>What to keep</h2><span id="selLen" class="hint"></span></div>
+          <div class="segmented" role="tablist">
+            <button type="button" id="whole" class="on">Whole video</button>
+            <button type="button" id="some">Only parts</button>
+          </div>
+          <div id="trim" hidden>
+            <p class="help">Drag the handles on the timeline, or type the times. Add more parts to keep several moments.</p>
+            <div id="timeline">
+              <div id="track"><canvas id="film" aria-hidden="true"></canvas></div>
+              <div id="bands"></div>
+              <div id="playhead"></div>
+              <div class="handle" id="hStart" role="slider" tabindex="0" aria-label="Start of part"></div>
+              <div class="handle" id="hEnd" role="slider" tabindex="0" aria-label="End of part"></div>
+            </div>
+            <div class="ticks"><span>0:00</span><span id="endTick"></span></div>
+            <div class="times">
+              <div class="field"><label for="start">Start</label><input id="start" class="time" autocomplete="off"><button type="button" id="markStart" class="btn small secondary" title="Use the current time of the preview">Set to player</button></div>
+              <div class="field"><label for="end">End</label><input id="end" class="time" autocomplete="off"><button type="button" id="markEnd" class="btn small secondary" title="Use the current time of the preview">Set to player</button></div>
+            </div>
+            <div class="row">
+              <button type="button" id="playPart" class="btn secondary">▶ Play this part</button>
+              <button type="button" id="addPart" class="btn secondary">+ Add another part</button>
+            </div>
+            <ul id="parts"></ul>
+            <label id="joinRow" class="check" hidden><input type="checkbox" id="join" checked><span>Join the parts into one file</span></label>
+          </div>
+        </section>
+      </div>
+
+      <aside class="col side">
+        <section class="card rise" id="outputBox">
+          <div class="card-head"><h2>Format</h2></div>
+          <div class="stack">
+            <label class="lbl" for="format">File type</label>
+            <select id="format">
+              <optgroup label="Video"><option value="mp4">MP4 (plays almost anywhere)</option><option value="mkv">MKV</option><option value="webm">WebM (slow to convert)</option></optgroup>
+              <optgroup label="Audio only"><option value="mp3">MP3</option><option value="m4a">M4A</option><option value="wav">WAV</option></optgroup>
+            </select>
+            <label class="lbl" for="quality">Quality</label>
+            <select id="quality"><option value="">Best available</option></select>
+
+            <div id="mp3Row" hidden>
+              <label class="lbl" for="mp3q">Audio quality</label>
+              <select id="mp3q"><option value="0">Best</option><option value="320K">320 kbps</option><option value="256K">256 kbps</option><option value="192K">192 kbps</option><option value="128K">128 kbps</option></select>
+            </div>
+            <label id="tagsRow" class="check" hidden><input type="checkbox" id="tags" checked><span>Add cover art and title</span></label>
+
+            <div id="subsRow" hidden>
+              <label class="lbl" for="subMode">Subtitles</label>
+              <select id="subMode"><option value="none">None</option><option value="file">Save as a separate file</option><option value="embed">Build into the video</option></select>
+              <select id="subLang" class="below" hidden aria-label="Subtitle language"></select>
+              <p id="subHint" class="hint" hidden></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card rise" id="saveBox">
+          <div class="card-head"><h2>Save to</h2></div>
+          <div class="folder">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <input id="folder" readonly aria-label="Destination folder">
+          </div>
+          <button type="button" id="choose" class="btn secondary wide">Choose folder…</button>
+          <p id="orgHint" class="hint pad" hidden></p>
+          <div id="nameRow" class="stack pad">
+            <label class="lbl" for="fname">File name</label>
+            <input id="fname" autocomplete="off" spellcheck="false">
+          </div>
+          <label id="plFolderRow" class="check" hidden><input type="checkbox" id="plFolder" checked><span>Put them in a folder named after the playlist</span></label>
+        </section>
+
+        <section class="card rise" id="goBox">
+          <button type="button" id="go" class="btn primary big" disabled>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span id="goText">Download</span>
+          </button>
+          <p class="legal">Only download videos you own or have permission to save.</p>
+        </section>
+      </aside>
+
+    </div>
+  </div>
+</div>
+
+<aside id="drawer" class="drawer" aria-label="Downloads">
+  <div class="drawer-head">
+    <h2>Downloads</h2>
+    <div class="drawer-tools">
+      <button type="button" id="pauseAll" class="ibtn" title="Pause all" aria-label="Pause all" hidden></button>
+      <button type="button" id="resumeAll" class="ibtn" title="Resume all" aria-label="Resume all" hidden></button>
+      <button type="button" id="retryAll" class="ibtn" title="Try all failed again" aria-label="Try all failed again" hidden></button>
+      <button type="button" id="clearDone" class="link">Clear finished</button>
+      <button type="button" id="closeDrawer" class="x" aria-label="Close">✕</button>
+    </div>
+  </div>
+  <div id="dlSummary" class="dl-summary" hidden><span class="pulse" aria-hidden="true"></span><span id="dlSummaryText"></span></div>
+  <div class="dl-tools">
+    <div id="dlTabs" class="tabs" role="tablist" aria-label="Show">
+      <button type="button" role="tab" data-f="all" class="on">All <b></b></button>
+      <button type="button" role="tab" data-f="active">Active <b></b></button>
+      <button type="button" role="tab" data-f="done">Saved <b></b></button>
+      <button type="button" role="tab" data-f="failed">Failed <b></b></button>
+    </div>
+    <input id="jobSearch" type="search" placeholder="Search" aria-label="Search downloads" autocomplete="off" spellcheck="false">
+  </div>
+  <p id="dragHint" class="drag-hint" hidden>Hold and drag a waiting download to change which one goes first.</p>
+  <ul id="jobList"></ul>
+  <p id="jobNoMatch" class="empty" hidden>Nothing matches.</p>
+  <p id="jobEmpty" class="empty">Nothing here yet.<br>Videos you download will show up in this list.</p>
+  <div class="drawer-foot">
+    <label for="parallelSel">Download at the same time</label>
+    <select id="parallelSel"><option value="1">One at a time</option><option value="2">2 at once</option><option value="3">3 at once</option><option value="4">4 at once</option><option value="5">5 at once</option></select>
+    <label for="afterSel">When all downloads finish</label>
+    <select id="afterSel"><option value="keep">Keep LoadForge open</option><option value="close">Close LoadForge</option><option value="shutdown">Shut down the computer</option></select>
+  </div>
+</aside>
+
+<div id="toasts" aria-live="polite"></div>
+<div id="dropZone" class="dropzone" hidden><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><b>Drop the link to find the video</b></div></div>
+
+<div id="setup" class="overlay" hidden>
+  <div class="dialog">
+    <h2 id="setupTitle">Getting LoadForge ready</h2>
+    <p id="setupNote" class="muted">This happens once and needs an internet connection.</p>
+    <p id="setupText" class="setup-line">Starting…</p>
+    <div class="bar"><div id="setupFill"></div></div>
+  </div>
+</div>
+
+<dialog id="settings" class="dialog wide">
+  <div class="dlg-head"><h2>Settings</h2><button type="button" id="closeSettings" class="x" aria-label="Close">✕</button></div>
+
+  <div class="srow"><div class="slabel"><b>Save to</b><span>Where downloads go by default</span></div>
+    <div class="sctl pathctl"><input id="setFolder" readonly aria-label="Default folder"><button type="button" id="setChoose" class="btn small secondary">Change</button></div></div>
+  <div class="srow"><div class="slabel"><b>Default format</b></div>
+    <div class="sctl"><select id="setFormat"><option value="mp4">MP4</option><option value="mkv">MKV</option><option value="webm">WebM</option><option value="mp3">MP3</option><option value="m4a">M4A</option><option value="wav">WAV</option></select></div></div>
+  <div class="srow"><div class="slabel"><b>Sort into folders</b><span>Make a subfolder for each website or channel</span></div>
+    <div class="sctl"><select id="setOrganize"><option value="none">Don't sort</option><option value="site">By website</option><option value="channel">By channel</option></select></div></div>
+  <div class="srow"><div class="slabel"><b>Download at the same time</b><span>Several at once finishes a big playlist sooner</span></div>
+    <div class="sctl"><select id="setParallel"><option value="1">One at a time</option><option value="2">2 at once</option><option value="3">3 at once</option><option value="4">4 at once</option><option value="5">5 at once</option></select></div></div>
+  <div class="srow"><div class="slabel"><b>Speed limit</b><span>Leave room for other things online</span></div>
+    <div class="sctl"><select id="setSpeed"><option value="">No limit</option><option value="500K">0.5 MB/s</option><option value="1M">1 MB/s</option><option value="2M">2 MB/s</option><option value="5M">5 MB/s</option><option value="10M">10 MB/s</option></select></div></div>
+  <div class="srow"><div class="slabel"><b>When all downloads finish</b><span>You get a countdown first, so you can cancel. Skipped if a download failed.</span></div>
+    <div class="sctl"><select id="setAfter"><option value="keep">Keep LoadForge open</option><option value="close">Close LoadForge</option><option value="shutdown">Shut down the computer</option></select></div></div>
+  <div class="srow"><div class="slabel"><b>Appearance</b></div>
+    <div class="sctl"><select id="setTheme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">Match my computer</option></select></div></div>
+  <div class="srow"><div class="slabel"><b>Offer links I copy</b><span>Ask to find the video when you copy a link</span></div>
+    <label class="switch"><input type="checkbox" id="setOffer"><i></i></label></div>
+  <div class="srow"><div class="slabel"><b>Notify me when done</b><span>Only when LoadForge is in the background</span></div>
+    <label class="switch"><input type="checkbox" id="setNotify"><i></i></label></div>
+  <div class="srow"><div class="slabel"><b>Keep the downloader up to date</b><span>Checks about once a day</span></div>
+    <label class="switch"><input type="checkbox" id="setAuto"><i></i></label></div>
+  <div class="srow"><div class="slabel"><b>Update LoadForge for me</b><span>Tells you when a new version is out and installs it in one click</span></div>
+    <label class="switch"><input type="checkbox" id="setAppUpd"><i></i></label></div>
+  <div id="clipRow" class="srow" hidden><div class="slabel"><b>Send finished downloads to ClipForge</b><span>Each video opens in ClipForge as soon as it is saved</span></div>
+    <label class="switch"><input type="checkbox" id="setClip"><i></i></label></div>
+  <div id="shortcutRow" class="srow" hidden><div class="slabel"><b>Desktop shortcut</b><span>Start LoadForge with one double-click</span></div>
+    <div class="sctl"><button type="button" id="makeShortcut" class="btn small secondary">Add to desktop</button></div></div>
+
+  <div class="keys">
+    <b>Keyboard shortcuts</b>
+    <span><kbd>Ctrl</kbd> <kbd>V</kbd> paste a link and find it (anywhere in the window)</span>
+    <span><kbd>Ctrl</kbd> <kbd>L</kbd> go to the link bar</span>
+    <span><kbd>Ctrl</kbd> <kbd>J</kbd> open or close Downloads</span>
+    <span><kbd>Ctrl</kbd> <kbd>,</kbd> Settings</span>
+    <span><kbd>Ctrl</kbd> <kbd>Enter</kbd> download</span>
+    <span>You can also drag a link from your browser onto LoadForge.</span>
+  </div>
+  <div class="about">
+    <span id="aboutText"></span>
+    <span class="about-links"><button type="button" id="checkApp" class="link">Check for updates</button><button type="button" id="updateNow" class="link">Update downloader now</button></span>
+  </div>
+</dialog>
+
+<dialog id="after" class="dialog">
+  <div class="err-head"><div class="ok-icon" aria-hidden="true">✓</div><h2 id="afterTitle">All downloads finished</h2></div>
+  <p id="afterMsg"></p>
+  <div class="bar"><div id="afterFill"></div></div>
+  <div class="actions">
+    <span class="spacer"></span>
+    <button type="button" id="afterNow" class="btn secondary">Close now</button>
+    <button type="button" id="afterCancel" class="btn primary">Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="confirm" class="dialog">
+  <div class="err-head"><div class="warn-icon" aria-hidden="true">!</div><h2 id="cfTitle"></h2></div>
+  <p id="cfMsg"></p>
+  <div class="actions">
+    <span class="spacer"></span>
+    <button type="button" id="cfNo" class="btn secondary">Cancel</button>
+    <button type="button" id="cfYes" class="btn danger"></button>
+  </div>
+</dialog>
+
+<section id="updCard" class="upd" role="status" aria-live="polite" hidden>
+  <div class="upd-head"><span id="updIcon" class="upd-icon" aria-hidden="true"></span><div class="upd-txt"><b id="updTitle"></b><span id="updMsg"></span></div><button type="button" id="updX" class="x" aria-label="Close">✕</button></div>
+  <div id="updBar" class="bar" hidden><div id="updFill"></div></div>
+  <details id="updNotes" hidden><summary>What's new</summary><pre id="updNotesText"></pre></details>
+  <div id="updActs" class="upd-acts"></div>
+</section>
+
+<dialog id="error" class="dialog">
+  <div class="err-head"><div class="err-icon" aria-hidden="true">!</div><h2 id="errTitle"></h2></div>
+  <p id="errMsg"></p>
+  <div id="errBrowserRow" class="stack" hidden>
+    <label class="lbl" for="errBrowser">Use sign-in from</label>
+    <select id="errBrowser">
+      <option value="">None</option><option value="firefox">Firefox</option><option value="chrome">Chrome</option>
+      <option value="edge">Edge</option><option value="brave">Brave</option><option value="safari" class="mac">Safari</option>
+    </select>
+  </div>
+  <details id="errDetails"><summary>Technical details</summary><pre id="errRaw"></pre><button type="button" id="errCopy" class="link">Copy details</button></details>
+  <div class="actions">
+    <button type="button" id="errUpdate" class="btn secondary" hidden>Update downloader</button>
+    <span class="spacer"></span>
+    <button type="button" id="errRetry" class="btn secondary" hidden>Try again</button>
+    <button type="button" id="errClose" class="btn primary">OK</button>
+  </div>
+</dialog>
+<script src="renderer.js"></script>
+</body>
+</html>

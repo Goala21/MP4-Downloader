@@ -1,0 +1,25 @@
+LoadForge 1.6.0 (formerly DownloadMe)
+=====================================
+
+Pick the folder for your computer:
+
+  Windows   Windows\LoadForge-Setup-1.6.0-Windows.exe
+            Double-click it. If a blue "Windows protected your PC" box appears,
+            choose "More info", then "Run anyway".
+
+  Mac       Mac/LoadForge-Setup-Mac/
+            Right-click "Install LoadForge.command", choose Open, then Open again.
+
+  Linux     Linux/LoadForge-Setup-Linux/
+            Run:  bash "Install LoadForge.sh"   (or right-click it, "Run as a Program")
+
+Setup downloads the app runtime (about 150 MB), so stay online while it runs.
+
+Coming from DownloadMe? Setup brings your settings, download list and video tools
+across and removes the old DownloadMe program. Your videos are never touched.
+
+"For GitHub releases" has the files to upload when you publish this version,
+including LoadForge-1.6.0-update.zip, which LoadForge uses to update itself.
+HOW-TO-PUBLISH-AN-UPDATE.md explains the steps.
+
+Only download videos you own or have permission to save.
